@@ -409,11 +409,13 @@ public final class AdminPanelScreen extends Screen {
         int recipientY = navY + 34;
         addRenderableWidget(Button.builder(Component.literal("ALL ONLINE PLAYERS"), b -> {
             selectedTarget = "@a";
+            playerCycleIndex = -1;
             init();
         }).bounds(contentX, recipientY, Math.max(110, contentWidth / 3 - 6), 27).build());
 
         addRenderableWidget(Button.builder(Component.literal("SELF"), b -> {
             selectedTarget = "@s";
+            playerCycleIndex = -1;
             init();
         }).bounds(contentX + contentWidth / 3, recipientY, Math.max(76, contentWidth / 4 - 6), 27).build());
 
@@ -451,7 +453,8 @@ public final class AdminPanelScreen extends Screen {
             statusText = "No online player names are available yet.";
             return;
         }
-        playerCycleIndex = (playerCycleIndex + 1) % onlinePlayerNames.size();
+        int currentIndex = onlinePlayerNames.indexOf(selectedTarget);
+        playerCycleIndex = currentIndex < 0 ? 0 : (currentIndex + 1) % onlinePlayerNames.size();
         selectedTarget = onlinePlayerNames.get(playerCycleIndex);
         init();
     }
