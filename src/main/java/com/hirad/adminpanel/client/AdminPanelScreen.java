@@ -1,6 +1,8 @@
 package com.hirad.adminpanel.client;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -147,7 +149,7 @@ public final class AdminPanelScreen extends Screen {
 
         if (minecraft.getConnection() != null) {
             for (PlayerInfo info : minecraft.getConnection().getOnlinePlayers()) {
-                String name = info.getProfile().getName();
+                String name = info.getProfile().name();
                 if (name != null && !name.isBlank() && !names.contains(name)) {
                     names.add(name);
                 }
@@ -155,7 +157,7 @@ public final class AdminPanelScreen extends Screen {
         }
 
         if (minecraft.player != null) {
-            String localName = minecraft.player.getGameProfile().getName();
+            String localName = minecraft.player.getGameProfile().name();
             if (localName != null && !localName.isBlank() && !names.contains(localName)) {
                 names.add(localName);
             }
@@ -841,19 +843,20 @@ public final class AdminPanelScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (pendingCommand != null) {
             int centerX = width / 2;
             int centerY = height / 2;
-            boolean insideModalButtons = mouseY >= centerY + 48 && mouseY <= centerY + 78
-                    && mouseX >= centerX - 158 && mouseX <= centerX + 190;
+            boolean insideModalButtons = event.y() >= centerY + 48 && event.y() <= centerY + 78
+                    && event.x() >= centerX - 158 && event.x() <= centerX + 190;
             if (!insideModalButtons) return true;
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(event, doubleClick);
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+    public boolean keyPressed(KeyEvent event) {
+        int keyCode = event.key();
         if (pendingCommand != null && keyCode == 256) {
             cancelConfirmation();
             return true;
@@ -862,7 +865,7 @@ public final class AdminPanelScreen extends Screen {
             applySearch();
             return true;
         }
-        return super.keyPressed(keyCode, scanCode, modifiers);
+        return super.keyPressed(event);
     }
 
     @Override
