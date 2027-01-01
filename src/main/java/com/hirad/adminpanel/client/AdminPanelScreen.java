@@ -31,11 +31,12 @@ import java.util.regex.Pattern;
  * the integrated/dedicated server remains authoritative for permissions.
  */
 public final class AdminPanelScreen extends Screen {
-    private static final int BG = 0xFF07111F;
-    private static final int SIDEBAR = 0xFF0B192B;
-    private static final int HEADER = 0xFF0E2035;
-    private static final int PANEL = 0xFF10243B;
-    private static final int PANEL_ALT = 0xFF142B45;
+    private static final int OVERLAY_DIM = 0x72030A15;
+    private static final int SIDEBAR = 0xE10B192B;
+    private static final int HEADER = 0xE812263B;
+    private static final int PANEL = 0xD910243B;
+    private static final int PANEL_ALT = 0xEE142B45;
+    private static final int CONTENT_SURFACE = 0xC90A1728;
     private static final int ACCENT = 0xFF39C9FF;
     private static final int MUTED = 0xFF91A9C4;
     private static final int TEXT = 0xFFEAF5FF;
@@ -61,6 +62,8 @@ public final class AdminPanelScreen extends Screen {
     private String pageSubtitle = "";
     private int pageTop = 108;
     private int sidebarWidth;
+    private int hudSafeBottom;
+    private int panelBottom;
     private int contentX;
     private int contentWidth;
 
@@ -95,8 +98,10 @@ public final class AdminPanelScreen extends Screen {
     @Override
     protected void init() {
         clearWidgets();
-        sidebarWidth = Math.max(148, Math.min(188, width / 5));
-        contentX = sidebarWidth + 26;
+        sidebarWidth = Math.max(132, Math.min(188, width / 5));
+        hudSafeBottom = height < 600 ? 64 : 84;
+        panelBottom = Math.max(160, height - hudSafeBottom);
+        contentX = sidebarWidth + 24;
         contentWidth = Math.max(260, width - contentX - 28);
         visibleItemTiles.clear();
 
@@ -221,7 +226,7 @@ public final class AdminPanelScreen extends Screen {
         }
 
         addRenderableWidget(Button.builder(Component.literal("CLOSE PANEL"), button -> onClose())
-                .bounds(12, height - 44, sidebarWidth - 24, 28)
+                .bounds(12, panelBottom - 40, sidebarWidth - 24, 28)
                 .build());
     }
 
@@ -590,8 +595,8 @@ public final class AdminPanelScreen extends Screen {
     }
 
     private void buildActionGrid(int startY, List<Action> actions) {
-        int gap = 10;
-        int colWidth = Math.max(120, (contentWidth - gap) / 2);
+        int gap = 8;
+        int colWidth = Math.max(100, (contentWidth - gap) / 2);
         for (int i = 0; i < actions.size(); i++) {
             Action action = actions.get(i);
             int col = i % 2;
@@ -740,54 +745,11 @@ public final class AdminPanelScreen extends Screen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         if (pendingCommand != null) {
-            graphics.fill(0, 0, width, height, BG);
-            graphics.fill(0, 0, width, 62, HEADER);
-            graphics.drawString(font, "HIRAD ADMIN CONTROL PANEL", 28, 24, TEXT, false);
-
-            int boxWidth = Math.min(520, width - 40);
-            int boxHeight = 190;
-            int left = (width - boxWidth) / 2;
-            int top = (height - boxHeight) / 2 - 10;
-            graphics.fill(left, top, left + boxWidth, top + boxHeight, PANEL);
-            graphics.fill(left, top, left + boxWidth, top + 3, ACCENT);
-            graphics.drawString(font, pendingTitle == null ? "CONFIRM ACTION" : pendingTitle,
-                    left + 22, top + 24, ACCENT, false);
-            drawWrapped(graphics, pendingDescription == null ? "" : pendingDescription,
-                    left + 22, top + 58, boxWidth - 44, MUTED);
-            graphics.drawString(font, "Nothing runs until you confirm.",
-                    left + 22, top + 112, TEXT, false);
-            graphics.drawString(font, "The server will still enforce your permissions.",
-                    left + 22, top + 130, MUTED, false);
-            super.render(graphics, mouseX, mouseY, partialTick);
+            renderConfirmationOverlay(graphics, mouseX, mouseY, partialTick);
             return;
         }
 
-        graphics.fill(0, 0, width, height, BG);
-        graphics.fill(0, 0, sidebarWidth, height, SIDEBAR);
-        graphics.fill(sidebarWidth, 0, width, 62, HEADER);
-        graphics.fill(sidebarWidth, 61, width, 63, ACCENT);
-
-        graphics.fill(16, 18, 42, 44, ACCENT);
-        graphics.drawCenteredString(font, "H", 29, 25, 0xFF061320);
-        graphics.drawString(font, "HIRAD", 52, 20, TEXT, false);
-        graphics.drawString(font, "ADMIN SYSTEM", 52, 34, MUTED, false);
-        graphics.drawString(font, "CONTROL MODULES", 16, 65, MUTED, false);
-
-        graphics.drawString(font, "HIRAD ADMIN CONTROL PANEL", contentX, 18, TEXT, false);
-        graphics.drawString(font, "VISUAL ADMINISTRATION • SERVER-VALIDATED ACTIONS", contentX, 36, MUTED, false);
-        graphics.fill(width - 170, 18, width - 20, 43, PANEL_ALT);
-        graphics.drawCenteredString(font, "●  CLIENT READY", width - 95, 27, 0xFF67E3B3);
-
-        graphics.fill(contentX - 10, 78, width - 18, height - 58, 0xFF0A1728);
-        graphics.fill(contentX - 10, 78, contentX - 7, height - 58, ACCENT);
-        graphics.drawString(font, pageTitle, contentX + 8, pageTop - 22, ACCENT, false);
-        graphics.drawString(font, pageSubtitle, contentX + 8, pageTop - 5, MUTED, false);
-
-        graphics.fill(sidebarWidth, height - 34, width, height, 0xFF0D1C2E);
-        graphics.drawString(font, "P  OPEN/CLOSE   •   COMMANDS ARE SERVER-VALIDATED", contentX, height - 22, MUTED, false);
-        graphics.drawString(font, fit(statusText, Math.max(20, (width - contentX - 340) / 6)),
-                Math.max(contentX + 250, width - 330), height - 22, 0xFF8FDFFF, false);
-
+        renderDashboardFrame(graphics);
         super.render(graphics, mouseX, mouseY, partialTick);
 
         if ("ITEMS".equals(activePage)) {
@@ -812,6 +774,87 @@ public final class AdminPanelScreen extends Screen {
             graphics.drawString(font, "GIVE TO:", contentX, navY + 40, MUTED, false);
             graphics.drawString(font, "AMOUNT (1–99):", contentX, navY + 83, MUTED, false);
         }
+    }
+
+    /**
+     * Render the dashboard as a translucent overlay. The lower HUD band is
+     * intentionally not painted at all, so the hotbar, health, hunger and XP
+     * remain visible beneath the admin panel.
+     */
+    private void renderDashboardFrame(GuiGraphics graphics) {
+        int overlayBottom = panelBottom;
+
+        // Dim only the world behind the dashboard. Do not paint over the
+        // reserved HUD area at the bottom of the display.
+        graphics.fill(0, 0, width, overlayBottom, OVERLAY_DIM);
+        graphics.fill(0, 0, sidebarWidth, overlayBottom, SIDEBAR);
+        graphics.fill(sidebarWidth, 0, width, 62, HEADER);
+        graphics.fill(sidebarWidth, 61, width, 63, ACCENT);
+
+        // Sidebar brand.
+        graphics.fill(16, 18, 42, 44, ACCENT);
+        graphics.drawCenteredString(font, "H", 29, 25, 0xFF061320);
+        graphics.drawString(font, "HIRAD", 52, 20, TEXT, false);
+        graphics.drawString(font, "ADMIN SYSTEM", 52, 34, MUTED, false);
+        graphics.drawString(font, "CONTROL MODULES", 16, 65, MUTED, false);
+
+        // Highlight the active navigation row without changing the vanilla
+        // widget hitboxes or adding any per-frame work.
+        int navY = 84;
+        for (NavItem item : navItems) {
+            if (activePage.equals(item.id())) {
+                graphics.fill(8, navY - 2, sidebarWidth - 8, navY + 27, 0xA52B7393);
+                graphics.fill(8, navY - 2, 11, navY + 27, ACCENT);
+            }
+            navY += 35;
+        }
+
+        // Main header and real connection state (not a fixed "connected" label).
+        graphics.drawString(font, "HIRAD ADMIN CONTROL PANEL", contentX, 18, TEXT, false);
+        graphics.drawString(font, "VISUAL ADMINISTRATION  •  V2.1 HUD-SAFE", contentX, 36, MUTED, false);
+        Minecraft minecraft = Minecraft.getInstance();
+        boolean connected = minecraft.player != null && minecraft.getConnection() != null;
+        int statusColor = connected ? 0xFF67E3B3 : 0xFFFFC36B;
+        String connectionLabel = connected ? "●  WORLD CONNECTED" : "●  NO WORLD";
+        graphics.fill(width - 174, 17, width - 18, 44, PANEL_ALT);
+        graphics.drawCenteredString(font, connectionLabel, width - 96, 27, statusColor);
+
+        // Main work area.
+        graphics.fill(contentX - 10, 78, width - 18, overlayBottom - 10, CONTENT_SURFACE);
+        graphics.fill(contentX - 10, 78, contentX - 7, overlayBottom - 10, ACCENT);
+        graphics.drawString(font, pageTitle, contentX + 8, pageTop - 22, ACCENT, false);
+        graphics.drawString(font, pageSubtitle, contentX + 8, pageTop - 5, MUTED, false);
+
+        // Footer stays inside the dashboard frame, above the unpainted HUD band.
+        graphics.fill(sidebarWidth, overlayBottom - 38, width - 18, overlayBottom - 10, 0xE00D1C2E);
+        graphics.drawString(font, "P  CLOSE PANEL  •  HOTBAR / HUD PRESERVED",
+                contentX, overlayBottom - 27, MUTED, false);
+        graphics.drawString(font, fit(statusText, Math.max(12, (width - contentX - 370) / 6)),
+                Math.max(contentX + 250, width - 345), overlayBottom - 27, 0xFF8FDFFF, false);
+    }
+
+    private void renderConfirmationOverlay(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        // Confirmation screens preserve the same bottom HUD band as the main UI.
+        graphics.fill(0, 0, width, panelBottom, OVERLAY_DIM);
+        graphics.fill(0, 0, width, 62, HEADER);
+        graphics.fill(0, 61, width, 63, ACCENT);
+        graphics.drawString(font, "HIRAD ADMIN CONTROL PANEL", 28, 24, TEXT, false);
+
+        int boxWidth = Math.min(520, width - 40);
+        int boxHeight = 190;
+        int left = (width - boxWidth) / 2;
+        int top = (panelBottom - boxHeight) / 2 - 10;
+        graphics.fill(left, top, left + boxWidth, top + boxHeight, 0xF011233A);
+        graphics.fill(left, top, left + boxWidth, top + 3, ACCENT);
+        graphics.drawString(font, pendingTitle == null ? "CONFIRM ACTION" : pendingTitle,
+                left + 22, top + 24, ACCENT, false);
+        drawWrapped(graphics, pendingDescription == null ? "" : pendingDescription,
+                left + 22, top + 58, boxWidth - 44, MUTED);
+        graphics.drawString(font, "Nothing runs until you confirm.",
+                left + 22, top + 112, TEXT, false);
+        graphics.drawString(font, "The server will still enforce your permissions.",
+                left + 22, top + 130, MUTED, false);
+        super.render(graphics, mouseX, mouseY, partialTick);
     }
 
     private void drawWrapped(GuiGraphics graphics, String text, int x, int y, int maxWidth, int color) {
