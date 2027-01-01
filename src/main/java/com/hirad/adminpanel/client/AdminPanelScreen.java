@@ -331,7 +331,7 @@ public final class AdminPanelScreen extends Screen {
     private void buildItemsPage(int top) {
         drawSectionWidgets(top, "ITEM BROWSER", "Search the active Minecraft registry, including items supplied by installed mods.");
 
-        itemRows = height < 620 ? 3 : 4;
+        itemRows = height < 540 ? 2 : height < 620 ? 3 : 4;
         itemColumns = Math.max(2, Math.min(4, contentWidth / 215));
         itemGridStartY = top + 98;
         itemGridCellWidth = Math.max(112, (contentWidth - (itemColumns - 1) * 8) / itemColumns);
@@ -424,7 +424,7 @@ public final class AdminPanelScreen extends Screen {
                 .bounds(contentX + contentWidth * 7 / 12, recipientY,
                         Math.max(120, contentWidth * 5 / 12), 27).build());
 
-        int amountY = recipientY + 35;
+        int amountY = recipientY + 45;
         amountInput = new EditBox(font, contentX, amountY + 1, 58, 24, Component.literal("Amount"));
         amountInput.setMaxLength(2);
         amountInput.setValue(amountValue);
@@ -808,7 +808,7 @@ public final class AdminPanelScreen extends Screen {
             }
 
             graphics.drawString(font, "GIVE TO:", contentX, navY + 48, MUTED, false);
-            graphics.drawString(font, "AMOUNT (1–99):", contentX, navY + 101, MUTED, false);
+            graphics.drawString(font, "AMOUNT (1–99):", contentX, navY + 99, MUTED, false);
         }
     }
 
