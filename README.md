@@ -9,7 +9,9 @@ A full-screen, client-side Minecraft administration dashboard for **Minecraft Ja
 - Player actions: heal, feed, kill, teleport to you, freeze/unfreeze, clear inventory, kick, ban/unban, OP/de-OP and whitelist add/remove.
 - Game mode and XP controls.
 - World time, weather, difficulty and spawn controls.
-- Quick item kits plus a custom item ID and amount field.
+- Searchable visual item browser populated from the active Minecraft item registry, including items added by installed mods.
+- Select an item by name/icon, choose All Online Players, yourself, or an online player, set the amount, preview the action, and confirm before sending it.
+- Confirmation screens for destructive player/admin commands.
 - Mob spawning and selected nearby mob cleanup.
 - Status effects: speed, jump boost, strength, resistance, fire resistance, night vision, invisibility, slow falling and clear effects.
 - Command Center: enter a vanilla or modded command and run it from the GUI.
@@ -28,7 +30,7 @@ The Command Center supports commands available to the player on the connected wo
 
 1. Install **Minecraft Java 1.21.11 Forge 61.2.4** in the Minecraft Launcher.
 2. Run that Forge profile once, then close Minecraft.
-3. Put `hiradadminpanel-1.0.2.jar` into `%appdata%\.minecraft\mods`.
+3. Put `hiradadminpanel-2.0.0.jar` into `%appdata%\.minecraft\mods`.
 4. Start the Forge 1.21.11 profile.
 5. Join a single-player world with commands enabled or an authorized Forge server.
 6. Press **P** to open the dashboard.
@@ -39,7 +41,7 @@ Requirements: **64-bit JDK 21** and internet access for the first dependency dow
 
 1. Extract this project folder.
 2. Double-click `BUILD-WINDOWS.bat`, or run `gradlew.bat build` in PowerShell/Command Prompt.
-3. The compiled JAR will appear in `build\\libs\\hiradadminpanel-1.0.2.jar`.
+3. The compiled JAR will appear in `build\\libs\\hiradadminpanel-2.0.0.jar`.
 
 The included Gradle bootstrap script downloads Gradle 9.3.0 into your user Gradle cache the first time it runs. ForgeGradle then downloads the Forge/Minecraft development dependencies.
 
@@ -60,7 +62,7 @@ The repository includes `.github/workflows/build.yml`. After you push the projec
 1. Open the repository on GitHub and select **Actions**.
 2. Open the latest **Build HIRAD Admin Panel** run. Wait until the build job has a green check mark.
 3. At the bottom of the run summary, download **HIRAD-ADMIN-PANEL-Forge-1.21.11-61.2.4**.
-4. Open the downloaded artifact ZIP and copy `hiradadminpanel-1.0.2.jar` into `%appdata%\.minecraft\mods`.
+4. Open the downloaded artifact ZIP and copy `hiradadminpanel-2.0.0.jar` into `%appdata%\.minecraft\mods`.
 
 If the workflow is red, open the failed **Build mod JAR** step and read the first Java/Gradle error. A failed workflow does not produce a usable JAR.
 
@@ -88,8 +90,8 @@ Git may open a browser window so you can sign in to GitHub. After the push finis
 This revision removes the `RegisterKeyMappingsEvent` subscriber that caused the `BusGroup ... requires all events ... IModBusEvent` startup failure. The panel hotkey is now detected through the client tick on the Forge event bus (P key, press edge only). The project is pinned to Forge 1.21.11-61.2.4 to match the tested runtime.
 
 
-## Fix for GitHub Actions compile error (v1.0.2)
+## Version 2.0.0 visual item browser
 
-The 1.0.1 source used `minecraft.getWindow().getWindow()`, but Minecraft 1.21.11 official mappings expose the GLFW handle as `minecraft.getWindow().handle()`. This version updates that call and increments the mod version to 1.0.2. The earlier Mavenizer `Cache miss!` line was informational during first-time dependency preparation; the fatal error was the missing `Window.getWindow()` method.
+Version 2.0.0 replaces the custom item-ID entry workflow with a searchable registry-backed browser. The browser includes vanilla and installed-mod items, previews registered item icons, lets you choose All Online Players, yourself, or a player visible in the online player list, and requires confirmation before sending the give command. Destructive player commands also show a confirmation screen. The existing client-side command path remains unchanged: the connected server validates every command and permission.
 
-To update an existing GitHub repository, replace its project files with this revision, then run `git add .`, `git commit -m "Fix GLFW window handle for 1.21.11"`, and `git push`. After the workflow succeeds, download the `HIRAD-ADMIN-PANEL-Forge-1.21.11-61.2.4` artifact from Actions.
+The item catalog is built once per client session and cached. Search results are filtered only when the Search button is pressed, and the screen renders only the current page of item tiles to avoid rebuilding and drawing the entire registry every frame.
