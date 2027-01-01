@@ -406,7 +406,7 @@ public final class AdminPanelScreen extends Screen {
             }).bounds(contentX + 230, navY, Math.max(120, contentWidth - 230), 25).build());
         }
 
-        int recipientY = navY + 34;
+        int recipientY = navY + 54;
         addRenderableWidget(Button.builder(Component.literal("ALL ONLINE PLAYERS"), b -> {
             selectedTarget = "@a";
             playerCycleIndex = -1;
@@ -424,7 +424,7 @@ public final class AdminPanelScreen extends Screen {
                 .bounds(contentX + contentWidth * 7 / 12, recipientY,
                         Math.max(120, contentWidth * 5 / 12), 27).build());
 
-        int amountY = recipientY + 34;
+        int amountY = recipientY + 35;
         amountInput = new EditBox(font, contentX, amountY + 1, 58, 24, Component.literal("Amount"));
         amountInput.setMaxLength(2);
         amountInput.setValue(amountValue);
@@ -460,10 +460,9 @@ public final class AdminPanelScreen extends Screen {
     }
 
     private String currentPlayerTargetLabel() {
-        if ("@a".equals(selectedTarget)) return "PLAYER: CHOOSE";
-        if ("@s".equals(selectedTarget)) return "PLAYER: CHOOSE";
+        if ("@a".equals(selectedTarget) || "@s".equals(selectedTarget)) return "CHOOSE PLAYER ›";
         if (onlinePlayerNames.isEmpty()) return "PLAYER: NONE ONLINE";
-        return "PLAYER: " + fit(selectedTarget, 22);
+        return "PLAYER: " + fit(selectedTarget, 22) + "  ›";
     }
 
     private void setAmount(int amount) {
@@ -808,8 +807,8 @@ public final class AdminPanelScreen extends Screen {
                         contentX, navY + 30, MUTED, false);
             }
 
-            graphics.drawString(font, "GIVE TO:", contentX, navY + 65, MUTED, false);
-            graphics.drawString(font, "AMOUNT (1–99):", contentX, navY + 99, MUTED, false);
+            graphics.drawString(font, "GIVE TO:", contentX, navY + 48, MUTED, false);
+            graphics.drawString(font, "AMOUNT (1–99):", contentX, navY + 101, MUTED, false);
         }
     }
 
