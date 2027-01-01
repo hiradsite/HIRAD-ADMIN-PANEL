@@ -807,8 +807,8 @@ public final class AdminPanelScreen extends Screen {
                         contentX, navY + 30, MUTED, false);
             }
 
-            graphics.drawString(font, "GIVE TO:", contentX, navY + 48, MUTED, false);
-            graphics.drawString(font, "AMOUNT (1–99):", contentX, navY + 99, MUTED, false);
+            graphics.drawString(font, "GIVE TO:", contentX, navY + 40, MUTED, false);
+            graphics.drawString(font, "AMOUNT (1–99):", contentX, navY + 83, MUTED, false);
         }
     }
 
